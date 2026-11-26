@@ -25,6 +25,17 @@ A free, sideloaded Quest 3 app with a dark neon UI. You can:
 3. In the scene, add **Meta > Tools > Building Blocks > Camera Rig**. That's the only scene setup Fsh needs.
 4. Choose **Build And Run** with your Quest plugged in, or install the APK with SideQuest.
 
+## Download the APK
+Get `Fsh.apk` from the **Releases** page, then install it with SideQuest (or `adb install Fsh.apk`). It shows up in **Library > Unknown Sources**.
+
+### How releases are built (one-time setup)
+GitHub Actions builds the APK with Unity. It needs three repo secrets (**Settings > Secrets and variables > Actions**):
+- `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account login.
+- `UNITY_LICENSE`: the contents of your `Unity_lic.ulf` file (Personal licenses are free). On Windows it's in `C:\ProgramData\Unity\`.
+
+Then go to **Actions > Build Fsh APK > Run workflow**, or push a tag like `v1.0.1`.
+You can also build locally in Unity with the **Fsh > Build APK** menu.
+
 ## Enabling the Render tab (once per headset reboot)
 A Quest app isn't allowed to change system settings by itself. Fsh works around this by connecting to the headset's own debug port, the same way Quest Games Optimizer does:
 1. Plug the Quest into a PC and run `adb tcpip 5555`.

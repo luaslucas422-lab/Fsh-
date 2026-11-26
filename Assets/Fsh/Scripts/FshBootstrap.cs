@@ -48,7 +48,7 @@ namespace Fsh
         {
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "FshFloor"; floor.transform.localScale = Vector3.one * 4;
-            floor.GetComponent<Renderer>().material = Unlit(GridTex(), new Color(1, 1, 1));
+            Glow(floor, GridTex(), new Color(1, 1, 1));
             floor.GetComponent<Renderer>().material.mainTextureScale = new Vector2(40, 40);
 
             for (int i = 0; i < 8; i++)
@@ -57,15 +57,19 @@ namespace Fsh
                 var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 pillar.transform.position = new Vector3(Mathf.Cos(a) * 4, 1.5f, Mathf.Sin(a) * 4);
                 pillar.transform.localScale = new Vector3(0.12f, 3, 0.12f);
-                pillar.GetComponent<Renderer>().material = Unlit(null, i % 2 == 0 ? new Color(0, 1, 0.85f) : new Color(1, 0.1f, 0.85f));
+                Glow(pillar, null, i % 2 == 0 ? new Color(0, 1, 0.85f) : new Color(1, 0.1f, 0.85f));
             }
         }
 
-        static Material Unlit(Texture t, Color c)
+        // Uses the primitive's built-in material (always included in builds) and makes it glow.
+        static void Glow(GameObject go, Texture t, Color c)
         {
-            var m = new Material(Shader.Find(t ? "Unlit/Texture" : "Unlit/Color") ?? Shader.Find("Universal Render Pipeline/Unlit"));
-            if (t) m.mainTexture = t;
-            m.color = c; return m;
+            var r = go.GetComponent<Renderer>();
+            var m = r.material;
+            if (t) { m.mainTexture = t; m.SetTexture("_EmissionMap", t); }
+            m.color = c;
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", c);
         }
 
         static Texture2D GridTex()

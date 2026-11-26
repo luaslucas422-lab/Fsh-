@@ -1,0 +1,53 @@
+name: Build Fsh APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space (Android builds are big)
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: false
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json') }}
+
+      - name: Build APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 2022.3.50f1
+          buildMethod: Fsh.EditorTools.FshBuild.BuildApk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Fsh ${{ github.event.inputs.tag || github.ref_name }}
+          body: |
+            **Fsh** — Meta Quest 3 camera & render tuner. Made by **Roseisonvr**. Free.
+
+            Install: plug in your Quest 3 and drag `Fsh.apk` into SideQuest (or `adb install Fsh.apk`).
+            Open it from **Library > Unknown Sources**.
+            For the Render tab, run `adb tcpip 5555` from a PC first (once per reboot).
+          files: build/Fsh.apk
